@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user profile and account lifecycle status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID owner" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "mfaRequired": { "type": "boolean" },
+        "consentGranted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "email", "displayName", "role", "status", "mfaRequired", "consentGranted", "createdAt", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Authoritative RBAC role record managed only by verified super_admin",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "super_admin"] },
+        "assignedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "Registered Android, tablet, or desktop device with explicit sync and sharing flags",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "model": { "type": "string" },
+        "manufacturer": { "type": "string" },
+        "androidVersion": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "offline", "pending", "disconnected"] },
+        "syncMode": { "type": "string", "enum": ["share_sheet", "webhook", "local_only"] },
+        "permissionGranted": { "type": "boolean" },
+        "sharingApproved": { "type": "boolean" },
+        "duplicateFlag": { "type": "boolean" },
+        "lastSyncAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "model", "androidVersion", "status", "syncMode", "permissionGranted", "sharingApproved", "createdAt", "updatedAt"]
+    },
+    "DevicePairing": {
+      "title": "DevicePairing",
+      "description": "Temporary expiring device pairing code",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string" },
+        "deviceLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "expired"] },
+        "expiresAtEpochMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "deviceLabel", "status", "expiresAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "HubNotification": {
+      "title": "HubNotification",
+      "description": "Compliant notification record ingested via Share Sheet, Webhook, or Local Alert",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "sourceApp": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "syncStatus": { "type": "string", "enum": ["synced", "pending", "error"] },
+        "sharedWithAdmin": { "type": "boolean" },
+        "deliveryStatus": { "type": "string", "enum": ["delivered", "queued", "failed"] },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceId", "deviceName", "sourceApp", "title", "content", "syncStatus", "sharedWithAdmin", "deliveryStatus", "createdAt", "updatedAt"]
+    },
+    "NotificationConsent": {
+      "title": "NotificationConsent",
+      "description": "Explicit owner-controlled notification sharing consent",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "scope": { "type": "string" },
+        "consentStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "revoked"] },
+        "grantedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceId", "deviceName", "scope", "consentStatus", "grantedByEmail", "createdAt", "updatedAt"]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Draft, queued, sent, delivered, failed, or bounced email records",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "recipientEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "queued", "sent", "delivered", "failed", "bounced"] },
+        "templateId": { "type": "string" },
+        "errorDetail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "senderName", "senderEmail", "recipientEmail", "subject", "body", "status", "createdAt", "updatedAt"]
+    },
+    "EmailTemplate": {
+      "title": "EmailTemplate",
+      "description": "Reusable email templates",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "subject", "body", "category", "createdAt", "updatedAt"]
+    },
+    "ResendSetting": {
+      "title": "ResendSetting",
+      "description": "Non-secret Resend proxy configuration and verified sender domains",
+      "type": "object",
+      "properties": {
+        "proxyUrl": { "type": "string" },
+        "verifiedDomain": { "type": "string" },
+        "senderIdentities": { "type": "array" },
+        "dailyLimit": { "type": "number" },
+        "connectionStatus": { "type": "string", "enum": ["unconfigured", "connected", "error"] },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["proxyUrl", "verifiedDomain", "senderIdentities", "dailyLimit", "connectionStatus", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "ConnectedIntegration": {
+      "title": "ConnectedIntegration",
+      "description": "Webhooks and supported service integrations",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "integrationType": { "type": "string", "enum": ["webhook", "gmail", "resend", "slack", "android_share"] },
+        "status": { "type": "string", "enum": ["connected", "pending", "disconnected", "error"] },
+        "endpointUrl": { "type": "string" },
+        "errorDetail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "integrationType", "status", "endpointUrl", "createdAt", "updatedAt"]
+    },
+    "OAuthConnection": {
+      "title": "OAuthConnection",
+      "description": "Connected Google OAuth account metadata (never stores raw tokens)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "provider": { "type": "string" },
+        "accountEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["connected", "revoked", "pending"] },
+        "grantedScopes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "provider", "accountEmail", "status", "grantedScopes", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Active authenticated user session record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceLabel": { "type": "string" },
+        "platform": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceLabel", "platform", "status", "createdAt", "updatedAt"]
+    },
+    "SecurityLog": {
+      "title": "SecurityLog",
+      "description": "Security event log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "eventType": { "type": "string" },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorEmail", "eventType", "severity", "detail", "createdAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only administrator audit log",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "detail", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global platform configuration",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "mfaPolicyEnabled": { "type": "boolean" },
+        "retentionDays": { "type": "number" },
+        "deviceLimitPerUser": { "type": "number" },
+        "rateLimitPerMinute": { "type": "number" },
+        "passwordPolicyMinLength": { "type": "number" },
+        "securityAlertsEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "mfaPolicyEnabled", "retentionDays", "deviceLimitPerUser", "rateLimitPerMinute", "passwordPolicyMinLength", "securityAlertsEnabled", "updatedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles" },
+    "/user_roles/{userId}": { "schema": { "$ref": "#/entities/UserRole" }, "description": "Authoritative RBAC role assignments" },
+    "/devices/{deviceId}": { "schema": { "$ref": "#/entities/Device" }, "description": "Connected user devices" },
+    "/device_pairing/{pairingId}": { "schema": { "$ref": "#/entities/DevicePairing" }, "description": "Expiring pairing codes" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/HubNotification" }, "description": "Compliant notification records" },
+    "/notification_consents/{consentId}": { "schema": { "$ref": "#/entities/NotificationConsent" }, "description": "Explicit notification sharing consent" },
+    "/email_logs/{logId}": { "schema": { "$ref": "#/entities/EmailLog" }, "description": "Email history and drafts" },
+    "/email_templates/{templateId}": { "schema": { "$ref": "#/entities/EmailTemplate" }, "description": "Reusable email templates" },
+    "/resend_settings/{settingId}": { "schema": { "$ref": "#/entities/ResendSetting" }, "description": "Resend backend proxy configuration" },
+    "/connected_integrations/{integrationId}": { "schema": { "$ref": "#/entities/ConnectedIntegration" }, "description": "Connected webhooks and integrations" },
+    "/oauth_connections/{connectionId}": { "schema": { "$ref": "#/entities/OAuthConnection" }, "description": "Google OAuth account connection metadata" },
+    "/user_sessions/{sessionId}": { "schema": { "$ref": "#/entities/UserSession" }, "description": "Active sessions" },
+    "/security_logs/{logId}": { "schema": { "$ref": "#/entities/SecurityLog" }, "description": "Security event history" },
+    "/admin_audit_logs/{logId}": { "schema": { "$ref": "#/entities/AdminAuditLog" }, "description": "Append-only admin audit trail" },
+    "/platform_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSetting" }, "description": "Platform-wide policy settings" }
+  }
+}

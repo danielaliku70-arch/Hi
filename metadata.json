@@ -1,0 +1,6 @@
+{
+  "name": "Notification Hub",
+  "description": "Connect, monitor, and manage devices, notifications, email delivery, permissions, and platform security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
